@@ -1,0 +1,19 @@
+[Unit]
+Description=Garmin Node USB service link DHCP (one address, no route, no DNS)
+After=NetworkManager.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=5
+# Hands the cable peer 10.55.0.2 without a gateway or DNS so a notebook keeps
+# using its own internet connection.
+RuntimeDirectory=garmin-node-usb-dhcp
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --pid-file=/run/garmin-node-usb-dhcp/dnsmasq.pid --user=nobody --group=nogroup --conf-file=/dev/null --no-resolv --no-hosts --port=0 --interface=usb0 --bind-dynamic --dhcp-range=10.55.0.2,10.55.0.2,255.255.255.0,12h --dhcp-option=3 --dhcp-option=6 --dhcp-authoritative --leasefile-ro
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

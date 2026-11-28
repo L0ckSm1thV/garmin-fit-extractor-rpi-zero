@@ -1,0 +1,36 @@
+#!/bin/sh
+# One-time Tailscale setup on the Pi (run over the USB service link while the
+# Pi is online through the phone hotspot):
+#   sudo /usr/local/lib/garmin-node/garmin-node-tailscale-setup
+#
+# 1. installs tailscale from the official pkgs.tailscale.com apt repository,
+# 2. joins the tailnet as "garmin-node" (prints a login URL to open on the
+#    phone or notebook),
+# 3. publishes the web UI over HTTPS with `tailscale serve`,
+# 4. tells the web UI its https://<name>.ts.net origin.
+set -eu
+[ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 2; }
+
+if ! command -v tailscale >/dev/null 2>&1; then
+    . /etc/os-release
+    base="https://pkgs.tailscale.com/stable/debian/$VERSION_CODENAME"
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fsSL "$base.noarmor.gpg" -o "$tmp/key.gpg"
+    curl -fsSL "$base.tailscale-keyring.list" -o "$tmp/tailscale.list"
+    install -m 0644 "$tmp/key.gpg" /usr/share/keyrings/tailscale-archive-keyring.gpg
+    install -m 0644 "$tmp/tailscale.list" /etc/apt/sources.list.d/tailscale.list
+    apt-get update
+    apt-get install -y tailscale
+fi
+
+systemctl enable --now tailscaled.service
+tailscale up --hostname=garmin-node
+tailscale serve --bg http://127.0.0.1:8088
+
+name=$(tailscale status --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')
+case "$name" in *.ts.net) ;; *) echo "unexpected tailscale name: $name" >&2; exit 1 ;; esac
+umask 022
+printf 'GARMIN_NODE_WEB_EXTRA_ORIGINS=https://%s\n' "$name" > /etc/garmin-node/web-origins.env
+systemctl restart garmin-node-web.service
+echo "Web UI: https://$name"

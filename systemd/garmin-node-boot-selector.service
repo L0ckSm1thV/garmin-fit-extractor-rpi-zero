@@ -1,0 +1,20 @@
+[Unit]
+Description=Garmin Node root boot network selector (named GPIO5 -> NetworkManager)
+DefaultDependencies=no
+Requires=NetworkManager.service
+After=local-fs.target NetworkManager.service
+Before=garmin-node-web.service garmin-node-notify.timer garmin-node-network.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/lib/garmin-node/garmin-node-boot-selector.py
+RemainAfterExit=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/run
+
+[Install]
+WantedBy=multi-user.target

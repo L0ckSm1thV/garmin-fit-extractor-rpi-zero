@@ -1,0 +1,32 @@
+[Unit]
+Description=Garmin Node web UI
+Requires=garmin-node-boot-selector.service
+After=garmin-node-boot-selector.service
+ConditionPathExists=/run/garmin-node/web.env
+
+[Service]
+Type=exec
+User=garmin-node
+Group=garmin-node
+EnvironmentFile=/etc/garmin-node/garmin-node.env
+EnvironmentFile=/run/garmin-node/web.env
+# Written by garmin-node-tailscale-setup: GARMIN_NODE_WEB_EXTRA_ORIGINS=https://<name>.ts.net
+EnvironmentFile=-/etc/garmin-node/web-origins.env
+WorkingDirectory=/opt/garmin-node
+# python -m: venv console scripts may carry a stale build-path shebang.
+ExecStart=/opt/garmin-node/.venv/bin/python -m uvicorn garmin_node.api:app --host ${GARMIN_NODE_WEB_BIND} --port ${GARMIN_NODE_WEB_PORT} --proxy-headers
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/garmin-node/data
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

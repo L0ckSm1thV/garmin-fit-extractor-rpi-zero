@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Root-owned fixed-purpose Garmin Node command: wifi-profile-update."""
+import sys
+
+sys.path.insert(0, "/opt/garmin-node")
+from garmin_node.fixed_entrypoints import main
+
+if __name__ == "__main__":
+    raise SystemExit(main("wifi-profile-update"))

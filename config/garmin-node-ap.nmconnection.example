@@ -1,0 +1,26 @@
+# Root-owned NetworkManager AP connection; install 0600 only during approved C2B.
+# Replace wifi-security.psk through a console-only secret provisioning step, never git.
+[connection]
+id=garmin-work-ap
+type=wifi
+interface-name=wlan0
+autoconnect=false
+autoconnect-priority=-999
+
+[wifi]
+mode=ap
+ssid=GARMIN-NODE
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk=REPLACE_DURING_CONSOLE_PROVISIONING
+
+[ipv4]
+method=shared
+address1=192.168.50.1/24
+never-default=true
+may-fail=false
+
+[ipv6]
+method=disabled
+may-fail=false

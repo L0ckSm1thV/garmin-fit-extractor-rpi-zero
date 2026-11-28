@@ -1,0 +1,29 @@
+[Unit]
+Description=Garmin Node watch importer (FIT to SD card, yellow LED)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=garmin-node
+Group=garmin-node
+SupplementaryGroups=gpio
+EnvironmentFile=/etc/garmin-node/garmin-node.env
+Environment=PYTHONPATH=/opt/garmin-node
+WorkingDirectory=/opt/garmin-node
+ExecStart=/usr/local/lib/garmin-node/garmin-node-importer.py
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/garmin-node/data
+# The watch mount appears later below /media; deletion (F4) needs it writable.
+ReadWritePaths=/media
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

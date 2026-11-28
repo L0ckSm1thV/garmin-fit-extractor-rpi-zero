@@ -1,0 +1,33 @@
+#!/bin/sh
+# Called by udev (70-garmin-node-watch.rules) as root when a Garmin USB
+# mass-storage volume appears. It only asks systemd to create a transient
+# mount unit; udev itself must not mount (its mount namespace is private).
+#
+# The volume is mounted read-only unless delete-from-watch is switched on in
+# the web UI (flag file below, written by the web service) or
+# GARMIN_NODE_WATCH_MOUNT_MODE=rw is set in /etc/garmin-node/garmin-node.env.
+set -eu
+
+DEVICE=${1:?usage: garmin-node-watch-mount /dev/sdXN}
+MOUNT_POINT=/media/garmin
+ENV_FILE=/etc/garmin-node/garmin-node.env
+DELETE_FLAG=/home/garmin-node/data/runtime/watch-delete.enabled
+
+case "$DEVICE" in
+    /dev/sd[a-z]|/dev/sd[a-z][0-9]|/dev/sd[a-z][0-9][0-9]) ;;
+    *) echo "garmin-node-watch-mount: refusing device $DEVICE" >&2; exit 2 ;;
+esac
+
+MODE=ro
+if [ -r "$ENV_FILE" ] && grep -qx 'GARMIN_NODE_WATCH_MOUNT_MODE=rw' "$ENV_FILE"; then
+    MODE=rw
+fi
+if [ -f "$DELETE_FLAG" ] && [ ! -L "$DELETE_FLAG" ]; then
+    MODE=rw
+fi
+
+uid=$(id -u garmin-node)
+gid=$(id -g garmin-node)
+exec /usr/bin/systemd-mount --no-block --collect --fsck=no --type=vfat \
+    --options="$MODE,uid=$uid,gid=$gid,umask=0077,nosuid,nodev,noexec,flush,shortname=mixed,utf8" \
+    "$DEVICE" "$MOUNT_POINT"

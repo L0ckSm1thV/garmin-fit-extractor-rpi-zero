@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Garmin Node</title>
+</head>
+<body>
+  <main>
+    <header><h1>Garmin Node</h1><p class="offline-note">Stahování FIT z hodinek Garmin</p></header>
+    <section id="offline" class="offline" hidden>
+      <h2>Garmin Node není dostupný</h2>
+      <ul><li>Je v telefonu zapnutý hotspot (2,4 GHz, WPA2)?</li><li>Je Pi napájené a bliká červená LED?</li><li>Je v tomto zařízení zapnutý Tailscale?</li></ul>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="login" aria-labelledby="login-title">
+      <h2 id="login-title">Přihlášení</h2>
+      <label>PIN <input id="pin" inputmode="numeric" type="password" minlength="6" autocomplete="current-password" required></label>
+      <button id="login-button" type="button">Přihlásit</button>
+    </section>
+    <section id="dashboard" hidden aria-labelledby="dashboard-title">
+      <div class="toolbar"><h2 id="dashboard-title">Přehled</h2><button id="logout" type="button">Odhlásit</button></div>
+      <ul id="warnings" class="warnings" hidden aria-live="polite"></ul>
+      <div id="metrics" class="metrics" aria-live="polite"></div>
+      <section id="downloads" aria-labelledby="downloads-title">
+        <h3 id="downloads-title">Stažení do tohoto zařízení</h3>
+        <div id="device-register" hidden>
+          <p>Pojmenujte toto zařízení. Každé zařízení dostane každý soubor jednou.</p>
+          <label>Název zařízení <input id="device-name" maxlength="40" autocomplete="off"></label>
+          <button id="register-device" type="button">Uložit zařízení</button>
+        </div>
+        <div id="device-ready" hidden>
+          <p id="device-label"></p>
+          <p id="download-summary"></p>
+          <button id="download-zip" type="button">Stáhnout nové (ZIP)</button>
+          <button id="sync-folder" type="button" hidden>Synchronizovat do složky</button>
+          <button id="choose-folder" type="button" hidden>Změnit složku</button>
+          <p id="folder-note" class="hint" hidden></p>
+          <ul id="download-list" class="download-list"></ul>
+          <button id="forget-device" type="button" class="secondary">Toto zařízení zapomenout</button>
+        </div>
+      </section>
+      <section id="watch-delete" aria-labelledby="watch-delete-title">
+        <h3 id="watch-delete-title">Mazání z hodinek</h3>
+        <label class="switch"><input id="watch-delete-toggle" type="checkbox"> Po připojení a stažení mazat z hodinek</label>
+        <p class="hint">Po připojení hodinek se stáhnou všechny FIT a hned potom se z hodinek smažou celé složky <span id="watch-delete-folders">Activity, Location</span>. Smaže se jen soubor, jehož kopie je ověřeně na SD kartě (shoda SHA-256); co se nezkopírovalo, zůstane. Ostatní složky se nemažou.</p>
+        <p id="watch-delete-status"></p>
+      </section>
+      <section><h3>Relace</h3><ul id="sessions"></ul></section>
+      <section id="detail" hidden><h3>Detail relace</h3><div id="session-detail"></div></section>
+      <section><h3>Audit</h3><button id="load-audit" type="button">Obnovit audit</button><ul id="audit"></ul></section>
+      <section><h3>Změna PINu</h3><label>Současný PIN <input id="current-pin" inputmode="numeric" type="password"></label><label>Nový PIN <input id="new-pin" inputmode="numeric" type="password"></label><label>Potvrzení nového PINu <input id="confirm-pin" inputmode="numeric" type="password"></label><button id="change-pin" type="button">Změnit PIN</button></section>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[Unit]
+Description=Garmin Node notification queue worker
+Requires=garmin-node-boot-selector.service
+After=garmin-node-boot-selector.service
+ConditionPathExists=/run/garmin-node/web.env
+
+[Service]
+Type=oneshot
+User=garmin-node
+Group=garmin-node
+EnvironmentFile=/etc/garmin-node/garmin-node.env
+EnvironmentFile=/run/garmin-node/web.env
+WorkingDirectory=/opt/garmin-node
+ExecStart=/opt/garmin-node/.venv/bin/python -m garmin_node.notification_service
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/home/garmin-node/data/runtime
+
+[Install]
+WantedBy=multi-user.target

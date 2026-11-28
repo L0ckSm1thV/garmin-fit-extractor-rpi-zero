@@ -1,0 +1,10 @@
+// Garmin Node v2.0: the importer (user garmin-node) may stop exactly one
+// unit - the transient watch mount - to unmount the watch after copying.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        subject.user == "garmin-node" &&
+        action.lookup("unit") == "media-garmin.mount" &&
+        action.lookup("verb") == "stop") {
+        return polkit.Result.YES;
+    }
+});

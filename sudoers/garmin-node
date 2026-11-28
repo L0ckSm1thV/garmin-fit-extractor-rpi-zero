@@ -1,0 +1,5 @@
+# Compatibility source copy; deploy deployment/sudoers/garmin-node-wifi.
+# Root:root 0440 after visudo -cf.  No arguments, wildcards, or dispatchers.
+Cmnd_Alias GARMIN_NODE_WIFI = /usr/local/lib/garmin-node/wifi-profile-list, /usr/local/lib/garmin-node/wifi-profile-create, /usr/local/lib/garmin-node/wifi-profile-update, /usr/local/lib/garmin-node/wifi-profile-delete, /usr/local/lib/garmin-node/wifi-profile-reveal, /usr/local/lib/garmin-node/ap-password-set, /usr/local/lib/garmin-node/ap-password-reveal
+garmin-node ALL=(root) NOPASSWD:NOEXEC: GARMIN_NODE_WIFI
+Defaults!GARMIN_NODE_WIFI !setenv

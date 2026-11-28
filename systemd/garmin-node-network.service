@@ -1,0 +1,28 @@
+[Unit]
+Description=Garmin Node network monitor and red LED (GPIO27)
+Wants=garmin-node-boot-selector.service
+After=garmin-node-boot-selector.service NetworkManager.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=5
+User=garmin-node
+Group=garmin-node
+SupplementaryGroups=gpio
+Environment=PYTHONPATH=/opt/garmin-node
+WorkingDirectory=/opt/garmin-node
+ExecStart=/usr/local/lib/garmin-node/garmin-node-network-monitor.py
+RuntimeDirectory=garmin-node-network
+RuntimeDirectoryMode=0755
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

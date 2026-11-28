@@ -1,0 +1,13 @@
+[Unit]
+Description=Run Garmin Node notification queue worker periodically
+Requires=garmin-node-boot-selector.service
+After=garmin-node-boot-selector.service
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+Persistent=true
+Unit=garmin-node-notify.service
+
+[Install]
+WantedBy=timers.target

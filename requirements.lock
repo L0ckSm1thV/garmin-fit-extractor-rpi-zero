@@ -1,0 +1,5 @@
+# C2 production draft dependency policy.
+# Before any production deployment, replace this file with a reviewed, fully
+# transitive pip-compile --generate-hashes lock. deploy-c2-template.sh deliberately
+# uses --require-hashes and will refuse this placeholder.
+# No package is installed from this draft automatically.

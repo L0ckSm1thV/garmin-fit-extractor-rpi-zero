@@ -1,0 +1,7 @@
+# Garmin Node v2.0 - Garmin watch (USB vendor 091e) as USB mass storage.
+# Ordered after 60-persistent-storage (ID_FS_TYPE) and before 80-udisks2.
+#
+# Hide the watch from desktop automount (udisks2) so only Garmin Node mounts it.
+SUBSYSTEM=="block", ATTRS{idVendor}=="091e", ENV{UDISKS_IGNORE}="1"
+# Hand the FAT volume to systemd as a transient read-only mount at /media/garmin.
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_TYPE}=="vfat", ATTRS{idVendor}=="091e", RUN+="/usr/local/lib/garmin-node/garmin-node-watch-mount $devnode"
