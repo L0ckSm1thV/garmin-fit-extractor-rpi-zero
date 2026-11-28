@@ -51,6 +51,8 @@ Any Garmin watch that shows up as USB mass storage (vendor ID `091e`) works.
 | fast blink | copying |
 | steady for 1 s | done, safe to disconnect |
 
+![Yellow LED while the watch is copied](download.gif)
+
 **Red (network):**
 
 | State | Meaning |
@@ -59,6 +61,11 @@ Any Garmin watch that shows up as USB mass storage (vendor ID `091e`) works.
 | slow blink (1 s / 1 s) | on the hotspot, but no internet |
 | short pulse every 5 s | online |
 | double pulse every 5 s | fallback AP (jumper) |
+
+![Node booting with the red network LED](connect.gif)
+
+*Recorded with v1, where a steady red LED meant "online". In v2 the red LED
+follows the table above: steady means "not on the hotspot".*
 
 ---
 
